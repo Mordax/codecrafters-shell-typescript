@@ -8,7 +8,8 @@ const rl = createInterface({
 // Built in Commands - commandname, function reference
 const builtIn = new Map([
   ["exit", exitCommand],
-  ["echo", echoCommand]
+  ["echo", echoCommand],
+  ["type", typeCommand]
 ]);
 
 // TODO: Uncomment the code below to pass the first stage
@@ -33,4 +34,14 @@ function exitCommand(){
 // Command - ECHO
 function echoCommand(args) {
   console.log(...args);
+}
+
+// Command that checks Commands - TYPE
+function typeCommand(args) {
+  const command = args[0];
+  if(builtIn.has(command)){
+    console.log(`${command} is a shell builtin`);
+  } else {
+    console.log(`${command}: not found`);
+  }
 }
