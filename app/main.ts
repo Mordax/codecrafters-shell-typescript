@@ -25,11 +25,11 @@ const externalCache = new Map<string,(args: string[]) => void>();
     const [command, ...rest] = answer.toLowerCase().trim().split(' ');
     if(builtIn.has(command)){
       builtIn.get(command)(rest);
+      prompt();
     }else{
       // passing this program as a callback
       executeProgram([command, ...rest], prompt);
     }
-    prompt();
   });
 })();
 
@@ -77,6 +77,7 @@ function executeProgram(args: string[], callback: () => void): void {
   const commandArgs = args.slice(1);
   const fullPath = findExecutableInPath(command);
   if (fullPath) {
+    rl.pause();
     execFile(fullPath, commandArgs, (error, stdout, stderr) => {
       if (error) {
         process.stderr.write(stderr);
