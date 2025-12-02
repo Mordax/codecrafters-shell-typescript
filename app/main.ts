@@ -82,7 +82,7 @@ function executeProgram(args: string[], callback: () => void): void {
         process.stderr.write(stderr);
       }
       process.stdout.write(stdout);
-      callback();
+      setImmediate(callback);
     });
   } else {
     console.log(`${command}: command not found`);
