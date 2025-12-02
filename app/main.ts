@@ -22,9 +22,9 @@ const externalCache = new Map<string,(args: string[]) => void>();
 // TODO: Uncomment the code below to pass the first stage
 (function prompt(){
   rl.question("$ ", (answer) => {
-    const [command, ...rest] = answer.toLowerCase().trim().split(' ');
-    if(builtIn.has(command)){
-      builtIn.get(command)(rest);
+    const [command, ...rest] = answer.trim().split(' ');
+    if(builtIn.has(command.toLowerCase())){
+      builtIn.get(command.toLowerCase())(rest);
       prompt();
     }else{
       // passing this program as a callback
