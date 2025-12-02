@@ -85,15 +85,10 @@ function executeProgram(args: string[], callback: () => void): void {
         process.stderr.write(stderr);
       }
       if (stdout) {
-        const needsDrain = !process.stdout.write(stdout);
-        if (needsDrain) {
-          process.stdout.once('drain', callback);
-        } else {
-          callback();
-        }
-      } else {
-        callback();
+        process.stdout.write(stdout);
       }
+      rl.resume();
+      callback();
     });
   } else {
     console.log(`${command}: command not found`);
