@@ -81,8 +81,19 @@ function executeProgram(args: string[], callback: () => void): void {
       if (error) {
         process.stderr.write(stderr);
       }
-      process.stdout.write(stdout);
-      setImmediate(callback);
+      if (stderr) {
+        process.stderr.write(stderr);
+      }
+      if (stdout) {
+        const needsDrain = !process.stdout.write(stdout);
+        if (needsDrain) {
+          process.stdout.once('drain', callback);
+        } else {
+          callback();
+        }
+      } else {
+        callback();
+      }
     });
   } else {
     console.log(`${command}: command not found`);
