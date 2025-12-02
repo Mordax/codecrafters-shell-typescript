@@ -56,12 +56,6 @@ function typeCommand(args: string[]): void {
     console.log(`${command} is a shell builtin`);
     return;
   }
-  // Bypass checking directories again by checking the cache
-  if(externalCache.has(command)){
-    const ex = externalCache.get(command);
-    console.log(`${command} is ${ex}`);
-    return;
-  }
   const fullPath = findExecutableInPath(command);
     if (fullPath) {
       console.log(`${command} is ${fullPath}`);
@@ -78,7 +72,7 @@ function executeProgram(args: string[], callback: () => void): void {
   const fullPath = findExecutableInPath(command);
   if (fullPath) {
     rl.pause();
-    execFile(fullPath, commandArgs, (error, stdout, stderr) => {
+    execFile(command, commandArgs, (error, stdout, stderr) => {
       if (error) {
         process.stderr.write(stderr);
       }
