@@ -10,21 +10,22 @@ const rl= createInterface({
 });
 
 // Built in Commands - commandname, function reference
-const builtIn = new Map <string, (args: string[]) => void>([
+const builtIns = new Map <string, (args: string[]) => void>([
   ["exit", exitCommand],
   ["echo", echoCommand],
   ["type", typeCommand]
 ]);
 
 // Prepare to store any external command paths that were found
-const externalCache = new Map<string,(args: string[]) => void>();
+const externalCache = new Map<string, string>();
 
 // TODO: Uncomment the code below to pass the first stage
 (function prompt(){
   rl.question("$ ", (answer) => {
     const [command, ...rest] = answer.trim().split(/\s+/);
-    if(builtIn.has(command.toLowerCase())){
-      builtIn.get(command.toLowerCase())(rest);
+    const builtIn = builtIns.get(command.toLowerCase())
+    if(builtIn){
+      builtIn(rest);
       prompt();
     }else{
       // passing this program as a callback
@@ -52,7 +53,7 @@ function typeCommand(args: string[]): void {
     console.log("type: missing argument");
     return;
   }
-  if(builtIn.has(command)){
+  if(builtIns.has(command)){
     console.log(`${command} is a shell builtin`);
     return;
   }
@@ -93,24 +94,25 @@ function executeProgram(args: string[], callback: () => void): void {
 
 // -------- Helper functions ----------
 // Search for executable in PATH, returns full path or null
-function findExecutableInPath(command: string): string | null {
+function findExecutableInPath(command: string): string | undefined {
   if (externalCache.has(command)) {
     return externalCache.get(command);
   }
   // Search through PATH directories
-  const pathDirs = process.env.PATH.split(path.delimiter);
-  for (const dir of pathDirs) {
-    const fullPath = path.join(dir, command);
-    try {
-      fs.accessSync(fullPath, fs.constants.X_OK);
-      //Exists and executable
-      externalCache.set(command, fullPath);
-      return fullPath;
-    } catch (err) {
-      // File doesn't exist/not executable, continue to next dir
-      continue;
+  const pathDirs = process.env.PATH?.split(path.delimiter);
+  if (pathDirs) {
+    for (const dir of pathDirs) {
+      const fullPath = path.join(dir, command);
+      try {
+        fs.accessSync(fullPath, fs.constants.X_OK);
+        //Exists and executable
+        externalCache.set(command, fullPath);
+        return fullPath;
+      } catch (err) {
+        // File doesn't exist/not executable, continue to next dir
+        continue;
+      }
     }
   }
   // Not found in any dir
-  return null;
 }
